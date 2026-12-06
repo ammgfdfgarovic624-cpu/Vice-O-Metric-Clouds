@@ -1,0 +1,21 @@
+name: build-addon
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get ReShade SDK headers (pinned to 6.8.0)
+        run: git clone --depth 1 --branch v6.8.0 https://github.com/crosire/reshade.git reshade_src
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+      - name: Build 32-bit addon
+        shell: cmd
+        run: cl /nologo /LD /EHsc /O2 /std:c++17 /DNOMINMAX /Ireshade_src\include /Ireshade_src\deps\imgui VCClouds_Addon.cpp /FeVCClouds.addon32 /link /DLL
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VCClouds-addon32
+          path: VCClouds.addon32
